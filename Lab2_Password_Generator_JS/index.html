@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Generador de Contraseñas</title>
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    <body>
+        <main class="container">
+            <h1>Generador de Contraseñas</h1>
+
+            <!-- 1. Campo para mostrar la contraseña -->
+            <div class="result-container">
+                <input
+                    type="text"
+                    id="password-result"
+                    readonly
+                    placeholder="Aquí aparecerá tu contraseña"
+                />
+            </div>
+
+            <!-- 2. Opciones de configuración -->
+            <div class="options">
+                <div class="option">
+                    <label for="length">Longitud de la contraseña:</label>
+                    <input
+                        type="number"
+                        id="length"
+                        min="4"
+                        max="32"
+                        value="12"
+                    />
+                </div>
+                <div class="option">
+                    <input type="checkbox" id="uppercase" checked />
+                    <label for="uppercase">Incluir Mayúsculas</label>
+                </div>
+                <div class="option">
+                    <input type="checkbox" id="lowercase" checked />
+                    <label for="lowercase">Incluir Minúsculas</label>
+                </div>
+                <div class="option">
+                    <input type="checkbox" id="numbers" checked />
+                    <label for="numbers">Incluir Números</label>
+                </div>
+                <div class="option">
+                    <input type="checkbox" id="symbols" checked />
+                    <label for="symbols">Incluir Símbolos</label>
+                </div>
+            </div>
+
+            <!-- 3. Botón de acción -->
+            <button id="generate-btn">Generar Contraseña</button>
+        </main>
+        <script src="script.js"></script>
+    </body>
+</html>
