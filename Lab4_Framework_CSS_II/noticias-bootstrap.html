@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Mini App de Noticias — Bootstrap</title>
+
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+        />
+    </head>
+    <body class="bg-light">
+        <nav class="navbar navbar-dark bg-primary mb-4">
+            <div class="container">
+                <span class="navbar-brand mb-0 h1">Mini App de Noticias</span>
+                <span class="badge bg-light text-primary"
+                    >Versión Bootstrap</span
+                >
+            </div>
+        </nav>
+
+        <main class="container pb-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h4 m-0">Últimas noticias</h2>
+                <button id="btn-recargar" class="btn btn-primary" type="button">
+                    Recargar noticias
+                </button>
+            </div>
+
+            <div id="mensaje-estado" class="text-muted fst-italic mb-3"></div>
+
+            <div id="noticias" class="row g-4"></div>
+        </main>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+        <script>
+            const API_URL =
+                "https://jsonplaceholder.typicode.com/posts?_limit=9";
+
+            const btnRecargar = document.getElementById("btn-recargar");
+            const contenedorNoticias = document.getElementById("noticias");
+            const mensajeEstado = document.getElementById("mensaje-estado");
+
+            async function cargarNoticias() {
+                try {
+                    mostrarEstado("Cargando noticias...");
+                    btnRecargar.disabled = true;
+
+                    const respuesta = await fetch(API_URL);
+                    if (!respuesta.ok) {
+                        throw new Error(`Error HTTP: ${respuesta.status}`);
+                    }
+
+                    const noticias = await respuesta.json();
+                    pintarNoticias(noticias);
+                    mostrarEstado("");
+                } catch (error) {
+                    console.error("Error al cargar noticias:", error);
+                    mostrarEstado(
+                        "Ocurrió un error al cargar las noticias. Intentá de nuevo.",
+                    );
+                } finally {
+                    btnRecargar.disabled = false;
+                }
+            }
+
+            function capitalizar(texto) {
+                return texto.charAt(0).toUpperCase() + texto.slice(1);
+            }
+
+            function pintarNoticias(noticias) {
+                contenedorNoticias.innerHTML = "";
+
+                noticias.forEach((noticia) => {
+                    const columna = document.createElement("div");
+                    columna.className = "col-12 col-md-6 col-lg-4";
+
+                    columna.innerHTML = `
+          <div class="card h-100 shadow-sm">
+            <div class="card-body d-flex flex-column">
+              <span class="badge bg-secondary align-self-start mb-2">Autor #${noticia.userId}</span>
+              <h5 class="card-title">${capitalizar(noticia.title)}</h5>
+              <p class="card-text text-truncate-3">${capitalizar(noticia.body)}</p>
+            </div>
+            <div class="card-footer bg-white text-muted small">
+              Noticia #${noticia.id}
+            </div>
+          </div>
+        `;
+
+                    contenedorNoticias.appendChild(columna);
+                });
+            }
+
+            function mostrarEstado(texto) {
+                mensajeEstado.textContent = texto;
+            }
+
+            btnRecargar.addEventListener("click", cargarNoticias);
+            window.addEventListener("DOMContentLoaded", cargarNoticias);
+        </script>
+
+        <style>
+            .text-truncate-3 {
+                display: -webkit-box;
+                -webkit-line-clamp: 3;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+        </style>
+    </body>
+</html>
