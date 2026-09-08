@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Sistema de Usuarios</title>
+
+        <!-- jQuery -->
+        <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+        <!-- jQuery Validation -->
+        <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+
+        <!-- DataTables -->
+        <link
+            rel="stylesheet"
+            href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css"
+        />
+        <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+
+        <style>
+            body {
+                font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+                margin: 30px;
+                background: #f8f9fa;
+                color: #333;
+                line-height: 1.6;
+            }
+            .container {
+                max-width: 1200px;
+                margin: 0 auto;
+            }
+            h1 {
+                text-align: center;
+                color: #2c3e50;
+                margin-bottom: 30px;
+            }
+            .card {
+                background: white;
+                padding: 25px;
+                margin: 20px 0;
+                border-radius: 12px;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+                border: 1px solid #e9ecef;
+            }
+            h2 {
+                color: #495057;
+                border-bottom: 2px solid #007bff;
+                padding-bottom: 8px;
+                margin-bottom: 20px;
+            }
+            .form-group {
+                margin-bottom: 15px;
+            }
+            label {
+                display: block;
+                margin-bottom: 5px;
+                font-weight: 500;
+                color: #495057;
+            }
+            input {
+                width: 100%;
+                padding: 10px 12px;
+                border: 2px solid #dee2e6;
+                border-radius: 6px;
+                font-size: 14px;
+                transition: border-color 0.3s;
+            }
+            input:focus {
+                outline: none;
+                border-color: #007bff;
+                box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+            }
+            input.error {
+                border-color: #dc3545;
+            }
+            label.error {
+                color: #dc3545;
+                font-size: 0.9em;
+                margin-top: 5px;
+                font-weight: normal;
+            }
+            button {
+                padding: 10px 20px;
+                margin: 10px 5px 10px 0;
+                cursor: pointer;
+                border: none;
+                border-radius: 6px;
+                background: #007bff;
+                color: white;
+                font-weight: 500;
+                transition: background-color 0.3s;
+            }
+            button:hover {
+                background: #0056b3;
+            }
+            .alert {
+                padding: 12px;
+                border-radius: 6px;
+                margin: 15px 0;
+            }
+            .alert-success {
+                background: #d4edda;
+                color: #155724;
+                border: 1px solid #c3e6cb;
+            }
+            .alert-danger {
+                background: #f8d7da;
+                color: #721c24;
+                border: 1px solid #f5c6cb;
+            }
+            table {
+                width: 100% !important;
+                margin-top: 15px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>Sistema de Registro de Usuarios</h1>
+
+            <!-- Formulario de Registro -->
+            <div class="card">
+                <h2>Registrar Nuevo Usuario</h2>
+
+                <form id="form-usuario">
+                    <div class="form-group">
+                        <label for="nombre">Nombre Completo:</label>
+                        <input
+                            type="text"
+                            id="nombre"
+                            name="nombre"
+                            placeholder="Mínimo 3 caracteres"
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email:</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="ejemplo@correo.com"
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edad">Edad:</label>
+                        <input
+                            type="number"
+                            id="edad"
+                            name="edad"
+                            placeholder="Entre 18 y 99 años"
+                            min="18"
+                            max="99"
+                        />
+                    </div>
+
+                    <button type="submit">Registrar Usuario</button>
+                    <button type="button" id="limpiar-form">
+                        Limpiar Formulario
+                    </button>
+                </form>
+
+                <div id="mensaje" style="display: none"></div>
+            </div>
+
+            <!-- Tabla de Usuarios -->
+            <div class="card">
+                <h2>Lista de Usuarios Registrados</h2>
+
+                <table id="tabla-usuarios" class="display" style="width: 100%">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Email</th>
+                            <th>Edad</th>
+                            <th>Fecha Registro</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td
+                                colspan="5"
+                                style="
+                                    text-align: center;
+                                    color: #6c757d;
+                                    font-style: italic;
+                                "
+                            >
+                                No hay usuarios registrados. Completa el
+                                formulario para agregar usuarios.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <script>
+            $(document).ready(function () {
+                // Array para almacenar usuarios (simulando base de datos)
+                let usuarios = [];
+                let contadorId = 1;
+                let tabla = null;
+
+                // TODO 1 (RESUELTO): Configurar validación del formulario
+                $("#form-usuario").validate({
+                    rules: {
+                        nombre: {
+                            required: true,
+                            minlength: 3,
+                        },
+                        email: {
+                            required: true,
+                            email: true,
+                        },
+                        edad: {
+                            required: true,
+                            number: true,
+                            min: 18,
+                            max: 99,
+                        },
+                    },
+                    messages: {
+                        nombre: {
+                            required: "El nombre es obligatorio.",
+                            minlength: "El nombre debe tener al menos 3 caracteres.",
+                        },
+                        email: {
+                            required: "El email es obligatorio.",
+                            email: "Ingresa un email con formato válido.",
+                        },
+                        edad: {
+                            required: "La edad es obligatoria.",
+                            number: "Ingresa un número válido.",
+                            min: "La edad mínima permitida es 18 años.",
+                            max: "La edad máxima permitida es 99 años.",
+                        },
+                    },
+                    submitHandler: function (form) {
+                        registrarUsuario();
+                        return false;
+                    },
+                });
+
+                // TODO 2 (RESUELTO): Implementar función registrarUsuario()
+                function registrarUsuario() {
+                    // Obtener valores del formulario
+                    const nombre = $("#nombre").val();
+                    const email = $("#email").val();
+                    const edad = parseInt($("#edad").val());
+
+                    // Validar que el email no exista
+                    if (emailExiste(email)) {
+                        mostrarMensaje(
+                            "Ya existe un usuario registrado con ese email.",
+                            "danger"
+                        );
+                        return;
+                    }
+
+                    // Simular delay de AJAX (como si fuera una llamada al servidor)
+                    setTimeout(function () {
+                        // Crear objeto usuario
+                        const nuevoUsuario = {
+                            id: contadorId++,
+                            nombre: nombre,
+                            email: email,
+                            edad: edad,
+                            fechaRegistro: new Date().toLocaleDateString("es-ES"),
+                        };
+
+                        // Agregar usuario al array
+                        usuarios.push(nuevoUsuario);
+
+                        // BONUS: guardar en localStorage
+                        localStorage.setItem("usuarios", JSON.stringify(usuarios));
+                        localStorage.setItem("contadorId", contadorId);
+
+                        // Actualizar la DataTable
+                        actualizarTabla();
+
+                        // Limpiar formulario y mostrar mensaje de éxito
+                        $("#form-usuario")[0].reset();
+                        mostrarMensaje("Usuario registrado exitosamente.", "success");
+                    }, 600);
+                }
+
+                // TODO 3 (RESUELTO): Implementar función emailExiste()
+                function emailExiste(email) {
+                    return usuarios.some(function (usuario) {
+                        return usuario.email.toLowerCase() === email.toLowerCase();
+                    });
+                }
+
+                // TODO 4 (RESUELTO): Inicializar DataTable
+                function inicializarDataTable() {
+                    tabla = $("#tabla-usuarios").DataTable({
+                        data: usuarios,
+                        columns: [
+                            { data: "id" },
+                            { data: "nombre" },
+                            { data: "email" },
+                            { data: "edad" },
+                            { data: "fechaRegistro" },
+                        ],
+                        pageLength: 5,
+                        language: {
+                            sProcessing: "Procesando...",
+                            sLengthMenu: "Mostrar _MENU_ registros",
+                            sZeroRecords: "No se encontraron resultados",
+                            sEmptyTable: "Ningún dato disponible en esta tabla",
+                            sInfo:
+                                "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                            sInfoEmpty:
+                                "Mostrando registros del 0 al 0 de un total de 0 registros",
+                            sInfoFiltered: "(filtrado de un total de _MAX_ registros)",
+                            sInfoPostFix: "",
+                            sSearch: "Buscar:",
+                            sUrl: "",
+                            sInfoThousands: ",",
+                            sLoadingRecords: "Cargando...",
+                            oPaginate: {
+                                sFirst: "Primero",
+                                sLast: "Último",
+                                sNext: "Siguiente",
+                                sPrevious: "Anterior",
+                            },
+                            oAria: {
+                                sSortAscending:
+                                    ": activar para ordenar la columna de manera ascendente",
+                                sSortDescending:
+                                    ": activar para ordenar la columna de manera descendente",
+                            },
+                        },
+                    });
+                }
+
+                // TODO 5 (RESUELTO): Implementar función actualizarTabla()
+                function actualizarTabla() {
+                    tabla.clear().rows.add(usuarios).draw();
+                }
+
+                // Función auxiliar para mostrar mensajes (YA IMPLEMENTADA)
+                function mostrarMensaje(texto, tipo) {
+                    const claseAlert =
+                        tipo === "success" ? "alert-success" : "alert-danger";
+
+                    $("#mensaje")
+                        .removeClass("alert-success alert-danger")
+                        .addClass(`alert ${claseAlert}`)
+                        .html(texto)
+                        .show();
+
+                    if (tipo === "success") {
+                        setTimeout(() => $("#mensaje").hide(), 3000);
+                    }
+                }
+
+                // Limpiar formulario (YA IMPLEMENTADO)
+                $("#limpiar-form").click(function () {
+                    $("#form-usuario")[0].reset();
+                    $("#mensaje").hide();
+                });
+
+                // BONUS (RESUELTO): Cargar usuarios desde localStorage al iniciar
+                const usuariosGuardados = localStorage.getItem("usuarios");
+                if (usuariosGuardados) {
+                    usuarios = JSON.parse(usuariosGuardados);
+                    const idGuardado = parseInt(localStorage.getItem("contadorId"));
+                    contadorId = idGuardado || usuarios.length + 1;
+                }
+
+                // TODO 6 (RESUELTO): Llamar a inicializarDataTable() al cargar la página
+                inicializarDataTable();
+            });
+        </script>
+    </body>
+</html>
