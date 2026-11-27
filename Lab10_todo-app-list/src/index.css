@@ -1,0 +1,96 @@
+body {
+	font-family: system-ui, sans-serif;
+	background: #f4f4f5;
+	margin: 0;
+	padding: 40px 16px;
+}
+
+.app {
+	max-width: 480px;
+	margin: 0 auto;
+	background: #fff;
+	padding: 24px;
+	border-radius: 12px;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+h1 {
+	margin-top: 0;
+}
+
+button {
+	cursor: pointer;
+	border: 1px solid #d4d4d8;
+	background: #fff;
+	border-radius: 6px;
+	padding: 6px 10px;
+}
+
+.task-input {
+	display: flex;
+	gap: 8px;
+}
+
+.task-input input {
+	flex: 1;
+	padding: 8px;
+	border: 1px solid #d4d4d8;
+	border-radius: 6px;
+}
+
+.filtros {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin: 16px 0;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.filtros button {
+	margin-left: 4px;
+}
+
+.filtros button.activo {
+	background: #18181b;
+	color: #fff;
+	border-color: #18181b;
+}
+
+.contador {
+	color: #52525b;
+	font-size: 14px;
+}
+
+.lista-tareas {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+
+.linea-tarea {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 0;
+	border-bottom: 1px solid #f0f0f0;
+}
+
+.texto {
+	flex: 1;
+}
+
+.edit-input {
+	flex: 1;
+	padding: 4px;
+}
+
+.done {
+	text-decoration: line-through;
+	color: #a1a1aa;
+}
+
+.vacio {
+	color: #71717a;
+	text-align: center;
+}
